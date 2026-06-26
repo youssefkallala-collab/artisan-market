@@ -2,7 +2,7 @@
 
 An online marketplace for handmade goods built with four databases simultaneously, each chosen for a specific role.
 
-> 🎬 **Demo Video:** [Link will be added after recording]
+> 🎬 **Demo Video:** [Link](https://youtu.be/oy-_dipGcG4)
 
 ---
 

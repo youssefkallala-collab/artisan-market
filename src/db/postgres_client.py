@@ -50,7 +50,43 @@ class PostgresConnection:
 
     def create_tables(self):
         """Create all tables in the database."""
-        # TODO: Implement table creation SQL
+        with self.get_cursor() as cursor:
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS categories (
+                    id VARCHAR(10) PRIMARY KEY,
+                    name VARCHAR(100) NOT NULL UNIQUE,
+                    description TEXT
+                );
+		
+                CREATE TABLE IF NOT EXISTS sellers (
+                    id VARCHAR(10) PRIMARY KEY,
+                    name VARCHAR(100) NOT NULL,
+                    specialty VARCHAR(100),
+                    rating NUMERIC(3,1),
+                    joined DATE
+                );
+
+                CREATE TABLE IF NOT EXISTS users (
+                    id VARCHAR(10) PRIMARY KEY,
+                    name VARCHAR(100) NOT NULL,
+                    email VARCHAR(100) UNIQUE NOT NULL,
+                    join_date DATE,
+                    location VARCHAR(100),
+                    interests TEXT[]
+                );
+
+                CREATE TABLE IF NOT EXISTS products (
+                    id VARCHAR(10) PRIMARY KEY,
+                    name VARCHAR(200) NOT NULL,
+                    category VARCHAR(100) REFERENCES categories(name),
+                    price NUMERIC(10,2) NOT NULL,
+                    seller_id VARCHAR(10) REFERENCES sellers(id),
+                    description TEXT,
+                    tags TEXT[],
+                    stock INTEGER DEFAULT 0
+                );
+            """)
+        print("Tables created successfully.")
         
 
 # Singleton instance

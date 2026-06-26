@@ -15,41 +15,101 @@ class RelationalLoader:
 
         with self.db.get_cursor() as cursor:
             for _, row in categories.iterrows():
-                # TODO: Implement INSERT query
                 query = """
-                        INSERT INTO categories (id, name, description)
-                        VALUES (%(id)s, %(name)s, %(description)s) ON CONFLICT (id) DO NOTHING; \
-                        """
-                cursor.execute(query, row.to_dict())
+                    INSERT INTO categories (id, name, description)
+                    VALUES (%(id)s, %(name)s, %(description)s)
+                    ON CONFLICT (id) DO NOTHING;
+                """
+                cursor.execute(query, {
+                    "id": row["ID"],
+                    "name": row["NAME"],
+                    "description": row["DESCRIPTION"],
+                })
 
         print(f"Loaded {len(categories)} categories")
 
     def load_sellers(self):
         """Load sellers into PostgreSQL."""
-        # TODO: Implement seller loading
-        pass
+        sellers = self.parser.parse_sellers()
+
+        with self.db.get_cursor() as cursor:
+            for _, row in sellers.iterrows():
+                cursor.execute("""
+                    INSERT INTO sellers (id, name, specialty, rating, joined)
+                    VALUES (%(id)s, %(name)s, %(specialty)s, %(rating)s, %(joined)s)
+                    ON CONFLICT (id) DO NOTHING;
+                """, {
+                    "id": row["id"],
+                    "name": row["name"],
+                    "specialty": row["specialty"],
+                    "rating": row["rating"],
+                    "joined": row["joined"].date(),
+                })
+
+        print(f"Loaded {len(sellers)} sellers")
 
     def load_users(self):
         """Load users into PostgreSQL."""
-        # TODO: Implement user loading
-        pass
+        users = self.parser.parse_users()
+
+        with self.db.get_cursor() as cursor:
+            for _, row in users.iterrows():
+                cursor.execute("""
+                    INSERT INTO users (id, name, email, join_date, location, interests)
+                    VALUES (%(id)s, %(name)s, %(email)s, %(join_date)s, %(location)s, %(interests)s)
+                    ON CONFLICT (id) DO NOTHING;
+                """, {
+                    "id": row["id"],
+                    "name": row["name"],
+                    "email": row["email"],
+                    "join_date": row["join_date"].date(),
+                    "location": row["location"],
+                    "interests": row["interests"],
+                })
+
+        print(f"Loaded {len(users)} users")
 
     def load_products(self):
         """Load products into PostgreSQL."""
-        # TODO: Implement product loading
-        pass
+        products = self.parser.parse_products()
+
+        with self.db.get_cursor() as cursor:
+            for _, row in products.iterrows():
+                cursor.execute("""
+                    INSERT INTO products (id, name, category, price, seller_id, description, tags, stock)
+                    VALUES (%(id)s, %(name)s, %(category)s, %(price)s, %(seller_id)s, %(description)s, %(tags)s, %(stock)s)
+                    ON CONFLICT (id) DO NOTHING;
+                """, {
+                    "id": row["id"],
+                    "name": row["name"],
+                    "category": row["category"],
+                    "price": row["price"],
+                    "seller_id": row["seller_id"],
+                    "description": row["description"],
+                    "tags": row["tags"],
+                    "stock": row["stock"],
+                })
+
+        print(f"Loaded {len(products)} products")
 
     def load_all(self):
-        """Load all data into PostgreSQL."""
-        print("Creating tables...")
-        self.db.create_tables()
+            """Load all data into PostgreSQL."""
+            print("Creating tables...")
+            self.db.create_tables()
 
-        print("Loading categories...")
-        self.load_categories()
+            print("Loading categories...")
+            self.load_categories()
 
-        # TODO: Load remaining data
-        print("Relational data loading complete!")
+            print("Loading sellers...")
+            self.load_sellers()
 
+            print("Loading users...")
+            self.load_users()
+
+            print("Loading products...")
+            self.load_products()
+
+            print("Relational data loading complete!")
 
 if __name__ == "__main__":
     loader = RelationalLoader()

@@ -17,7 +17,11 @@ class MongoDBClient:
 
     def create_indexes(self):
         """Create necessary indexes."""
-        # TODO: Add indexes as needed
+        self.db["reviews"].create_index("product_id")
+        self.db["reviews"].create_index("user_id")
+        self.db["seller_profiles"].create_index("seller_id", unique=True)
+        self.db["product_specs"].create_index("product_id", unique=True)
+        print("MongoDB indexes created")
 
 
 # Singleton instance
